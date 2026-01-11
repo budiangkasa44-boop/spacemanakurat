@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hasil Prediksi Hari Ini</title>
+
+<!-- Preview saat dishare -->
+<meta property="og:title" content="HASIL PREDIKSI HARI INI 🔥">
+<meta property="og:description" content="Cek hasil & jam hoki hari ini">
+<meta property="og:type" content="website">
+
+<style>
+  body{
+    margin:0;
+    height:100vh;
+    background:#0b0b0b;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial, sans-serif;
+    color:#fff;
+  }
+  .card{
+    background:#141414;
+    padding:30px;
+    border-radius:14px;
+    text-align:center;
+    width:90%;
+    max-width:420px;
+    box-shadow:0 0 30px rgba(255,215,0,.25);
+  }
+  h1{
+    font-size:22px;
+    margin-bottom:18px;
+  }
+  .result{
+    font-size:46px;
+    font-weight:bold;
+    color:#ffd700;
+    margin:20px 0;
+    min-height:56px;
+  }
+  button{
+    background:#ffd700;
+    color:#000;
+    border:none;
+    padding:14px 30px;
+    font-size:16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+  }
+  .note{
+    margin-top:14px;
+    font-size:13px;
+    opacity:.9;
+  }
+  .link-box{
+    margin-top:16px;
+    line-height:1.5;
+  }
+  .link-box a{
+    color:#ffd700;
+    text-decoration:none;
+    font-weight:bold;
+    display:block;
+  }
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h1>HASIL PREDIKSI HARI INI</h1>
+
+  <div id="result" class="result">—</div>
+
+  <button onclick="start()">CEK RESULT</button>
+
+  <div class="note">Jam hoki berbeda setiap hari</div>
+
+  <!-- LINK WAJIB MAIN -->
+  <div class="link-box">
+    ⚠️ <strong>Wajib main di link ini biar berjalan</strong>
+    <a href="https://bubursedap.com/kpktoto/" target="_blank" rel="noopener">
+      👉 https://bubursedap.com/kpktoto/
+    </a>
+  </div>
+</div>
+
+<script>
+/* =========================
+   KONFIGURASI LINK
+========================= */
+const LINK_AFF = "https://bubursedap.com/kpktoto/";
+
+/* =========================
+   UTIL
+========================= */
+function rand(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/* =========================
+   JAM HOKI BEDA TIAP HARI
+========================= */
+function getDailyHokiTime(){
+  const today = new Date().toISOString().slice(0,10);
+  let data = localStorage.getItem("dailyHoki");
+
+  if(!data){
+    data = JSON.stringify({
+      date: today,
+      hour: rand(13,18),
+      minute: rand(0,59)
+    });
+    localStorage.setItem("dailyHoki", data);
+  }
+
+  data = JSON.parse(data);
+  if(data.date !== today){
+    localStorage.removeItem("dailyHoki");
+    return getDailyHokiTime();
+  }
+  return data;
+}
+
+function isJamHoki(){
+  const now = new Date();
+  const h = getDailyHokiTime();
+  return (
+    now.getHours() === h.hour &&
+    now.getMinutes() >= h.minute - 5 &&
+    now.getMinutes() <= h.minute + 5
+  );
+}
+
+/* =========================
+   MAX WIN 1 DEVICE / HARI
+========================= */
+function isMaxWinToday(){
+  const today = new Date().toISOString().slice(0,10);
+  return localStorage.getItem("maxwin_"+today) === "1";
+}
+function setMaxWinToday(){
+  const today = new Date().toISOString().slice(0,10);
+  localStorage.setItem("maxwin_"+today, "1");
+}
+
+/* =========================
+   MULTIPLIER (SEMUA > x50)
+========================= */
+function getMultiplier(){
+  const r = Math.random()*100;
+  let res;
+
+  // kalau sudah max win hari ini
+  if(isMaxWinToday()){
+    if(r < 70){
+      res = (Math.random()*30 + 50).toFixed(2);   // 50–79.99
+    }else{
+      res = (Math.random()*40 + 80).toFixed(2);   // 80–119.99
+    }
+    return "x"+res;
+  }
+
+  // jam hoki
+  if(isJamHoki()){
+    if(r < 40){
+      res = (Math.random()*40 + 60).toFixed(2);   // 60–100
+    }else if(r < 70){
+      res = rand(100,200);
+    }else if(r < 90){
+      res = rand(200,500);
+    }else{
+      res = rand(1000,5000);
+      setMaxWinToday();
+    }
+    return "x"+res;
+  }
+
+  // normal (tetap di atas x50)
+  if(r < 50){
+    res = (Math.random()*40 + 50).toFixed(2);     // 50–90
+  }else if(r < 75){
+    res = (Math.random()*40 + 80).toFixed(2);     // 80–120
+  }else if(r < 90){
+    res = rand(120,300);
+  }else{
+    res = rand(300,800);
+  }
+
+  return "x"+res;
+}
+
+/* =========================
+   FLOW RESULT + REDIRECT
+========================= */
+function start(){
+  const el = document.getElementById("result");
+  el.innerText = "…";
+
+  setTimeout(()=>{
+    el.innerText = getMultiplier();
+
+    // auto redirect 7 detik
+    setTimeout(()=>{
+      window.location.href = LINK_AFF;
+    },7000);
+
+  },1500);
+}
+</script>
+</body>
+</html>
